@@ -1,0 +1,93 @@
+import cv2
+import numpy as np
+import time 
+import math
+import os 
+from cvzone.HandTrackingModule import HandDetector
+
+cap=cv2.VideoCapture(0)
+detector=HandDetector(maxHands=1)
+
+#intialization 
+ctime=ptime=0
+imgsize=300
+offset=20
+imagelist=[]
+lmlist=[] #landmark list 
+id=[4,8,12,16,20]
+
+
+folderpath="C:\\Users\\sandi\\OneDrive\\Desktop\\finger_no\\FOTO"
+mylist=os.listdir(folderpath)
+
+#for extracting the image
+for impath in mylist:
+    foto=cv2.imread(f'{folderpath}/{impath}')
+    imagelist.append(foto)
+
+
+
+
+
+
+while True:
+    success,img=cap.read()
+    if not success:
+       continue
+    hands,img=detector.findHands(img)
+    
+
+
+    #putting the image
+   # h,w,c=imagelist[1].shape
+    # img[0:h,0:w]=imagelist[1]
+
+    #FPS
+    ctime=time.time()
+    fps = int(1/(ctime-ptime)) if (ctime-ptime) > 0 else 0
+
+    ptime=ctime
+    cv2.putText(img, f"FPS: {fps}", (10, 40),
+                cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 0, 255), 2)
+    
+    
+
+    #whiteimage and image crop
+    if hands:
+        hand=hands[0]
+        x,y,w,h=hand['bbox']
+       
+        lmlist = hand["lmList"]#retuens 21 nodes id no ,x y values 
+       
+
+        if len(lmlist)!=0:
+            fingers=[]
+            #thumb
+            if lmlist[4][1] < lmlist[3][1]:        
+                    fingers.append(1)
+            else:
+                    fingers.append(0)
+            for i in range(1,5):
+                #4 fingers
+                if lmlist[id[i]][2] <  lmlist[(id[i])-2][2]:
+
+                     
+                    fingers.append(1)
+                else:
+                    fingers.append(0)
+        print(fingers)
+        
+        
+
+
+    
+    cv2.imshow("normal",img)
+    key=cv2.waitKey(1)
+    if key==ord('q'):
+        break
+
+
+cap.release()
+cv2.destroyAllWindows()
+    
+
